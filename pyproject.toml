@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labelbudget"
+version = "0.0.1"
+description = "Label-efficient error control for local document QA"
+requires-python = ">=3.11"
+# Libraries listed in PLAN.md section 3 are added in the milestone that first uses them.
+dependencies = ["httpx>=0.27", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["*.md"]  # do not reformat code blocks in PLAN.md
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ANN"]
