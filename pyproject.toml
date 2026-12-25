@@ -38,3 +38,6 @@ extend-exclude = ["*.md"]  # do not reformat code blocks in PLAN.md
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["ANN", "E402"]

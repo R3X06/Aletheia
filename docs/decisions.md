@@ -22,10 +22,19 @@ Implementation choices:
 - A question is accepted when its score is at or above the threshold, so tied scores are accepted or refused together.
 - The labels a method draws come from the evaluator's oracle, which enforces the budget and counts every draw.
 
-## Open questions for the owner
+## Milestone M2 (2026-12-26)
 
-Before milestone M2:
+Approved by the owner:
 
-1. Tuning prompts or graders on the pilot domains conflicts with rule 3 when they are held out later. Excluding pilot questions leaves PubMedQA with 800.
-2. Top-k, top-p, min-p and prompt caching for sampled answers need fixed values.
-3. The end-of-answer token has a log probability too. Include it in the mean and minimum features?
+- Pilot questions never enter the main experiment. FinQA's come from its dev split; PubMedQA keeps 800 of 1,000. Prompts and graders were still tuned on these two domains, which is a limitation when they are held out.
+- Sampled answers use temperature 0.7 with every other sampler off. llama-server's defaults are not neutral, and include a repeat penalty of 1.1 that also affects greedy answers.
+- The end-of-answer token counts in the mean and minimum log probability features.
+
+Implementation choices:
+
+- Prompt caching is on. On three questions (nine calls) with one slot on the laptop CPU, caching left every answer and total log probability unchanged to five decimals. This has not been checked with parallel slots on a GPU.
+- Retrieval is BM25 over chunks of about 120 words, keeping the best five in document order. It needs no extra model or dependency.
+- The prompt has one format instruction per domain. It never depends on a question's gold answer or gold answer type.
+- The self-check feature is the total probability of "yes" as the first token, not rescaled by the probability of "no".
+- A run can only be resumed with identical settings, model, llama.cpp build and backend.
+- The hand-check sheet leaves out our own grade, so it cannot sway the owner.

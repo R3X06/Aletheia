@@ -2,7 +2,7 @@
 
 How many labelled examples does a new document domain need to keep the error rate on accepted answers of a local LLM below 5%, with 95% confidence? See `PLAN.md`.
 
-Status: milestone M1 (statistics on simulated data). There are no results on real documents yet.
+Status: milestone M2 (two-domain pilot) in progress. There are no results on real documents yet.
 
 ## Setup
 

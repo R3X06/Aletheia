@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Full spec: `PLAN.md`. **Current milestone: M1 (statistics on simulated data).** Do not start the next one without the owner's approval.
+Full spec: `PLAN.md`. **Current milestone: M2 (two-domain pilot).** Do not start the next one without the owner's approval.
 
 "M1"-"M4" name both methods and milestones in the plan. Write "milestone M1" or the method name (`m1_global`, `m2_domain`, `m3_transfer`, `m4_hier`; baseline `fixed_test`).
 
@@ -14,7 +14,14 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m labelbudget.generate.smoke configs/model.toml --backend cpu
 .venv\Scripts\python -m labelbudget.evaluate.simulate configs/simulation.toml
+.venv\Scripts\labelbudget prepare configs/pilot.toml
+.venv\Scripts\labelbudget generate configs/pilot.toml --backend cpu --limit 4 [--run RUN]
+.venv\Scripts\labelbudget grade configs/pilot.toml --run RUN
+.venv\Scripts\labelbudget score configs/pilot.toml --run RUN
+.venv\Scripts\labelbudget report configs/pilot.toml --run RUN [--hand-check CSV]
 ```
+
+Bulk generation runs on Kaggle with `notebooks/kaggle_pilot.ipynb`; laptop generation is only for smoke tests.
 
 The smoke check needs a running `llama-server`; see `README.md`.
 
