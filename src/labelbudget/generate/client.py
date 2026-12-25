@@ -11,6 +11,9 @@ from pydantic import BaseModel, ConfigDict
 from labelbudget.config import Generation
 
 THINK_TAGS = ("<think>", "</think>")
+# With thinking off, Qwen3.5's template pre-fills this empty block in the prompt and
+# llama-server echoes it into the content. It is not generated, so it has no logprobs.
+EMPTY_THINK_PREFIX = "<think>\n\n</think>\n\n"
 
 
 class ResponseError(ValueError):
@@ -55,7 +58,7 @@ def parse_answer(raw: dict[str, Any]) -> Answer:
     """Validate a chat completion. Raises ResponseError on thinking text or missing logprobs."""
     choice = raw["choices"][0]
     message = choice["message"]
-    text = message.get("content") or ""
+    text = (message.get("content") or "").removeprefix(EMPTY_THINK_PREFIX)
     entries = (choice.get("logprobs") or {}).get("content") or []
     tokens = [TokenLogprob(token=e["token"], logprob=e["logprob"]) for e in entries]
 

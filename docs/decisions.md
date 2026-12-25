@@ -7,6 +7,7 @@
 - The model is pinned by repository revision and SHA-256 in `configs/model.toml`. The choice of publisher is awaiting the owner's confirmation.
 - `prompt_hints` is off, because llama-server otherwise may append text to the prompt.
 - `cache_prompt` is off for the smoke check, because reuse can change logits slightly. Revisit for bulk generation, where it costs speed.
+- With thinking off, llama-server echoes the template's empty `<think>` block into the answer text. The client removes exactly that prefix and rejects any other thinking text. Raw responses are saved unchanged.
 
 ## Open questions for the owner
 

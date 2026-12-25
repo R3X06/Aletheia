@@ -71,6 +71,17 @@ def test_thinking_text_is_rejected(raw: dict[str, Any]) -> None:
         parse_answer(raw)
 
 
+def test_prefilled_empty_think_block_is_removed() -> None:
+    raw = reply()
+    raw["choices"][0]["message"]["content"] = "<think>\n\n</think>\n\nFive years"
+    assert parse_answer(raw).text == "Five years"
+
+
+def test_generated_empty_think_block_is_rejected() -> None:
+    with pytest.raises(ResponseError, match="thinking"):
+        parse_answer(reply("<think>\n\n</think>\n\nFive years"))
+
+
 def test_missing_logprobs_are_rejected() -> None:
     raw = reply()
     raw["choices"][0]["logprobs"] = None
