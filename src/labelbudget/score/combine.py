@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 from labelbudget.methods.base import BoolArray, FloatArray
 
-INVERSE_REGULARISATION = 1.0
+L2_PENALTY = 1.0
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ def fit(sources: Mapping[str, FeatureTable]) -> Pipeline:
         [np.full(len(t.correct), 1 / len(t.correct)) for t in sources.values()]
     )
     weights *= len(y) / weights.sum()  # mean weight 1, so regularisation keeps its meaning
-    model = make_pipeline(StandardScaler(), LogisticRegression(C=INVERSE_REGULARISATION))
+    model = make_pipeline(StandardScaler(), LogisticRegression(alpha=L2_PENALTY))
     return model.fit(
         x, y, standardscaler__sample_weight=weights, logisticregression__sample_weight=weights
     )
