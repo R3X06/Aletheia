@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Full spec: `PLAN.md`. **Current milestone: M0 (setup).** Do not start the next one without the owner's approval.
+Full spec: `PLAN.md`. **Current milestone: M1 (statistics on simulated data).** Do not start the next one without the owner's approval.
 
-"M1"-"M4" name both methods and milestones in the plan. Write "milestone M1" or the method name (`m1_global`, `m2_domain`, `m3_transfer`, `m4_hier`).
+"M1"-"M4" name both methods and milestones in the plan. Write "milestone M1" or the method name (`m1_global`, `m2_domain`, `m3_transfer`, `m4_hier`; baseline `fixed_test`).
 
 ## Commands
 
@@ -13,6 +13,7 @@ python -m venv .venv
 .venv\Scripts\python -m ruff format --check .
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m labelbudget.generate.smoke configs/model.toml --backend cpu
+.venv\Scripts\python -m labelbudget.evaluate.simulate configs/simulation.toml
 ```
 
 The smoke check needs a running `llama-server`; see `README.md`.

@@ -98,7 +98,7 @@ For each question save:
 
 Features: mean token log probability, minimum token log probability, share of samples agreeing with the greedy answer, self-check probability.
 
-Combine them into **one score in [0, 1]** with regularised logistic regression that predicts correctness. Refit for each held-out domain using **source domains only**. Weight source domains equally. Also run each single feature as a baseline.
+Combine them into **one score in [0, 1]** with regularised logistic regression that predicts correctness. Refit for each held-out domain using **source domains only**. Weight source domains equally. Cross-fit the source scores: when a method uses source scores, each source domain is scored by a model trained on the other source domains only. Also run each single feature as a baseline.
 
 ## 6. The four threshold methods
 
@@ -146,6 +146,9 @@ Chance that M3 certifies, by true risk at the candidate threshold:
 
 Use these as unit-test values.
 
+### Baseline. Fixed threshold then test (`fixed_test`)
+Uses no source data. Take the threshold at the target score quantile giving 50% coverage, fixed in advance. Spend the whole budget on questions scoring above it and apply the same single exact test as M3. M2 against this baseline shows the benefit of sampling only above the threshold; this baseline against M3 shows the benefit of the source domains.
+
 ### M4. Hierarchical shrinkage
 Model: `logit P(error) = a_d + b_d * standardised_score`, with `(a_d, b_d)` drawn from a shared bivariate normal across domains.
 
@@ -166,7 +169,7 @@ For each held-out domain, refit the score and the source models on the rest, the
 **How true risk is measured:** treat all graded questions in the held-out domain as the target population. Because calibration questions are drawn independently from it, the risk of any threshold can be computed exactly on that population. This avoids mistaking test-set noise for a violation. As a robustness check, repeat with a disjoint calibration/test split and report its uncertainty.
 
 **Report per method, domain and budget:**
-- violation rate, with a confidence interval (refusing everything is not a violation)
+- violation rate, with a confidence interval (refusing everything is not a violation). M1 uses no target labels, so report yes or no per domain and put its interval on the share of domains violated
 - mean coverage, counting refusals as zero
 - certification rate
 - mean true risk when certified

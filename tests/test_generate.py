@@ -14,8 +14,8 @@ from labelbudget.generate.client import (
     build_greedy_request,
     parse_answer,
 )
-from labelbudget.generate.runlog import write_json
 from labelbudget.generate.smoke import run_smoke
+from labelbudget.runlog import write_json
 
 SETTINGS = Generation(seed=1, max_tokens=8, top_logprobs=5)
 

@@ -1,0 +1,13 @@
+# Milestone M1 simulation. These are simulated domains, not evidence about real documents.
+seed = 20261226
+alpha = 0.05
+delta = 0.05
+budgets = [0, 10, 25, 50, 60, 100, 200, 400]
+source_domains = 8
+questions_per_domain = 1000
+repetitions = 1000
+
+# Target whose risk is just above alpha at every threshold, so any certification is a violation.
+boundary_risk = 0.051
+boundary_questions = 10000
+boundary_repetitions = 10000

@@ -10,7 +10,7 @@ import httpx
 
 from labelbudget.config import ModelConfig, load_model_config
 from labelbudget.generate.client import Answer, LlamaClient, build_greedy_request, parse_answer
-from labelbudget.generate.runlog import git_state, new_run_dir, sha256_file, write_json
+from labelbudget.runlog import git_state, new_run_dir, sha256_file, write_json
 
 PROMPT_VERSION = "smoke-v1"
 MESSAGES = [
