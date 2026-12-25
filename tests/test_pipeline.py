@@ -203,7 +203,8 @@ def test_grade_score_and_report(
         assert domain["accuracy"] == 0.5
         assert domain["all_evidence_retrieved_rate"] == 1.0
         assert domain["score"]["best_coverage_within_limit"] == 0.5
-    assert summary["timing"]["timed_questions"] == len(questions)
+    assert summary["timing"]["seconds_per_question"].keys() == {"finqa", "pubmedqa"}
+    assert summary["timing"]["full_run_hours"] > 0
     assert (out / "risk_coverage.png").stat().st_size > 0
 
 

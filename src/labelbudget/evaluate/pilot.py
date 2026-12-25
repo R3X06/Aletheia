@@ -7,6 +7,7 @@ from typing import Any
 import matplotlib
 import numpy as np
 
+from labelbudget.generate.runner import read_generations
 from labelbudget.grade.run import (
     GradedRow,
     hand_check_agreement,
@@ -67,19 +68,24 @@ def _grade_summary(rows: list[GradedRow]) -> dict[str, Any]:
 
 
 def timing(run_dir: Path) -> dict[str, Any]:
-    """Wall-clock speed from sessions that ended normally, and the full-run estimate."""
-    ends = [
-        json.loads(p.read_text(encoding="utf-8")) for p in (run_dir / "sessions").glob("*.end.json")
-    ]
-    questions = sum(e["questions"] for e in ends)
-    if not questions:
-        return {"seconds_per_question": None, "full_run_hours": None}
-    seconds = sum(e["wall_seconds"] for e in ends) / questions
+    """Speed from every saved question, so a killed session still counts.
+
+    Each question's own duration is divided by how many ran at once. Domains count equally,
+    because their context lengths differ. Server start-up and idle slots are not included.
+    """
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    seconds: dict[str, list[float]] = {}
+    for row in read_generations(run_dir):
+        seconds.setdefault(row["domain"], []).append(row["seconds"])
+    concurrency = run["config"]["concurrency"]
+    per_domain = {name: float(np.mean(s)) / concurrency for name, s in seconds.items()}
+    mean = float(np.mean(list(per_domain.values())))
     return {
-        "timed_questions": questions,
-        "seconds_per_question": seconds,
+        "backend": run["backend"],
+        "concurrency": concurrency,
+        "seconds_per_question": per_domain,
         "full_run_questions": FULL_RUN_QUESTIONS,
-        "full_run_hours": seconds * FULL_RUN_QUESTIONS / 3600,
+        "full_run_hours": mean * FULL_RUN_QUESTIONS / 3600,
     }
 
 

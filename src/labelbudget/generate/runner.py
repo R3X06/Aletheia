@@ -186,10 +186,10 @@ def run_generation(
     pending = [q for q in questions if key(q) not in done]
     print(f"{len(questions) - len(pending)} done, {len(pending)} to do", flush=True)
 
-    session = run_dir / "sessions" / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:6]}"
+    session = run_dir / "sessions" / f"{datetime.now(UTC):%Y%m%dT%H%M%S}-{uuid4().hex[:6]}.json"
     session.parent.mkdir(exist_ok=True)
     write_json(
-        session.with_suffix(".start.json"),
+        session,
         {"git": git_state(Path(__file__).parent), "pending": len(pending)},
     )
     start = time.perf_counter()
@@ -203,10 +203,6 @@ def run_generation(
             finished += len(batch)
             rate = (time.perf_counter() - start) / finished
             print(f"{finished}/{len(pending)} saved, {rate:.2f} s per question", flush=True)
-    write_json(
-        session.with_suffix(".end.json"),
-        {"questions": finished, "wall_seconds": time.perf_counter() - start},
-    )
     return run_dir
 
 
