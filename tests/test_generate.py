@@ -11,7 +11,7 @@ from labelbudget.config import Generation, ModelConfig, ModelFile, Server
 from labelbudget.generate.client import (
     LlamaClient,
     ResponseError,
-    build_greedy_request,
+    build_request,
     parse_answer,
 )
 from labelbudget.generate.smoke import run_smoke
@@ -45,7 +45,7 @@ def make_config(sha256: str) -> ModelConfig:
 
 
 def test_request_is_greedy_with_logprobs_and_no_thinking() -> None:
-    request = build_greedy_request([{"role": "user", "content": "q"}], SETTINGS)
+    request = build_request([{"role": "user", "content": "q"}], SETTINGS)
     assert request["temperature"] == 0.0
     assert request["logprobs"] is True
     assert request["chat_template_kwargs"] == {"enable_thinking": False}

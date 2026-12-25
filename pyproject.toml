@@ -8,7 +8,18 @@ version = "0.0.1"
 description = "Label-efficient error control for local document QA"
 requires-python = ">=3.11"
 # Libraries listed in PLAN.md section 3 are added in the milestone that first uses them.
-dependencies = ["httpx>=0.27", "numpy>=1.26", "pydantic>=2.7", "scipy>=1.11"]
+dependencies = [
+    "httpx>=0.27",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pyarrow>=15",
+    "pydantic>=2.7",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+]
+
+[project.scripts]
+labelbudget = "labelbudget.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

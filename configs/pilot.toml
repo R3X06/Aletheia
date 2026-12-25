@@ -1,0 +1,31 @@
+# Milestone M2 pilot. These questions never enter the main experiment (docs/decisions.md).
+name = "pilot"
+seed = 20261226
+model_config_path = "configs/model.toml"
+prepared_dir = "data/prepared/pilot"
+concurrency = 1
+shard_size = 8
+cache_prompt = true
+check_per_domain = 60
+
+[retrieval]
+top_k = 5
+max_words = 120
+
+[sampling]
+samples = 5
+temperature = 0.7
+
+[[datasets]]
+name = "finqa" # dev split, so the test split stays untouched for the main experiment
+url = "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json"
+sha256 = "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51"
+path = "data/raw/finqa/dev.json"
+questions = 200
+
+[[datasets]]
+name = "pubmedqa"
+url = "https://raw.githubusercontent.com/pubmedqa/pubmedqa/1cbae8e92f72f20c8d3747cbb3bf5bc53554d997/data/ori_pqal.json"
+sha256 = "8b3276be8942ebbd77f3ddcda12c1749bf0e490045a736fd8438ee40cf37a41d"
+path = "data/raw/pubmedqa/ori_pqal.json"
+questions = 200

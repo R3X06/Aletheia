@@ -35,9 +35,25 @@ class Answer(BaseModel):
     tokens: list[TokenLogprob]
 
 
-def build_greedy_request(messages: list[dict[str, str]], settings: Generation) -> dict[str, Any]:
+# Every sampler except temperature is switched off explicitly. llama-server's defaults are not
+# neutral: top_k 40, top_p 0.95, min_p 0.05 and repeat_penalty 1.1, which changes even greedy
+# answers that repeat words from the context.
+NEUTRAL_SAMPLING: dict[str, Any] = {
+    "samplers": ["temperature"],
+    "top_k": 0,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+}
+
+
+def build_request(
+    messages: list[dict[str, str]], settings: Generation, cache_prompt: bool = False
+) -> dict[str, Any]:
+    """A greedy request. For a sampled answer, override temperature and seed."""
     return {
         "messages": messages,
+        **NEUTRAL_SAMPLING,
         "temperature": 0.0,
         "seed": settings.seed,
         "max_tokens": settings.max_tokens,
@@ -50,26 +66,32 @@ def build_greedy_request(messages: list[dict[str, str]], settings: Generation) -
         # On by default in llama-server; it may append text to our prompt.
         "prompt_hints": False,
         # Reusing the cache can change logits slightly between runs.
-        "cache_prompt": False,
+        "cache_prompt": cache_prompt,
     }
 
 
-def parse_answer(raw: dict[str, Any]) -> Answer:
-    """Validate a chat completion. Raises ResponseError on thinking text or missing logprobs."""
+def read_answer(raw: dict[str, Any]) -> Answer:
+    """Read a chat completion without judging it."""
     choice = raw["choices"][0]
     message = choice["message"]
     text = (message.get("content") or "").removeprefix(EMPTY_THINK_PREFIX)
     entries = (choice.get("logprobs") or {}).get("content") or []
     tokens = [TokenLogprob(token=e["token"], logprob=e["logprob"]) for e in entries]
-
-    if not text.strip():
-        raise ResponseError("empty answer")
-    if not tokens:
-        raise ResponseError("no token log probabilities")
-    generated = text + "".join(t.token for t in tokens)
-    if message.get("reasoning_content") or any(tag in generated for tag in THINK_TAGS):
-        raise ResponseError("response contains thinking text")
     return Answer(text=text, finish_reason=choice["finish_reason"], tokens=tokens)
+
+
+def parse_answer(raw: dict[str, Any]) -> Answer:
+    """Validate a chat completion. Raises ResponseError on thinking text or missing logprobs."""
+    answer = read_answer(raw)
+    if not answer.text.strip():
+        raise ResponseError("empty answer")
+    if not answer.tokens:
+        raise ResponseError("no token log probabilities")
+    generated = answer.text + "".join(t.token for t in answer.tokens)
+    reasoning = raw["choices"][0]["message"].get("reasoning_content")
+    if reasoning or any(tag in generated for tag in THINK_TAGS):
+        raise ResponseError("response contains thinking text")
+    return answer
 
 
 class LlamaClient:

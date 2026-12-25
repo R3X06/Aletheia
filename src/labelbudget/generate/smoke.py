@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 
 from labelbudget.config import ModelConfig, load_model_config
-from labelbudget.generate.client import Answer, LlamaClient, build_greedy_request, parse_answer
+from labelbudget.generate.client import Answer, LlamaClient, build_request, parse_answer
 from labelbudget.runlog import git_state, new_run_dir, sha256_file, write_json
 
 PROMPT_VERSION = "smoke-v1"
@@ -31,7 +31,7 @@ def run_smoke(
     if actual_sha != config.model.sha256:
         raise ValueError(f"model SHA-256 {actual_sha} does not match config {config.model.sha256}")
 
-    request = build_greedy_request(MESSAGES, config.generation)
+    request = build_request(MESSAGES, config.generation)
     run_dir = new_run_dir(runs_root, "smoke")
     write_json(
         run_dir / "meta.json",

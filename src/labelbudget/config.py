@@ -34,6 +34,43 @@ class ModelConfig(_Strict):
     generation: Generation
 
 
+class DatasetConfig(_Strict):
+    name: str
+    url: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    path: Path
+    questions: int = Field(gt=0)
+
+
+class Retrieval(_Strict):
+    top_k: int = Field(gt=0)
+    max_words: int = Field(gt=0)
+
+
+class Sampling(_Strict):
+    samples: int = Field(gt=0)
+    temperature: float = Field(gt=0)
+
+
+class ExperimentConfig(_Strict):
+    name: str
+    seed: int = Field(ge=0)
+    model_config_path: Path
+    prepared_dir: Path
+    concurrency: int = Field(gt=0)  # keep at or below the server's --parallel
+    shard_size: int = Field(gt=0)  # questions lost at most when a run is killed
+    cache_prompt: bool
+    check_per_domain: int = Field(gt=0)  # grades exported per domain for the hand check
+    retrieval: Retrieval
+    sampling: Sampling
+    datasets: tuple[DatasetConfig, ...]
+
+
+def load_experiment_config(path: Path) -> ExperimentConfig:
+    with path.open("rb") as f:
+        return ExperimentConfig.model_validate(tomllib.load(f))
+
+
 def load_model_config(path: Path) -> ModelConfig:
     with path.open("rb") as f:
         return ModelConfig.model_validate(tomllib.load(f))
