@@ -10,8 +10,6 @@ from sklearn.preprocessing import StandardScaler
 
 from labelbudget.methods.base import BoolArray, FloatArray
 
-L2_PENALTY = 1.0
-
 
 @dataclass(frozen=True)
 class FeatureTable:
@@ -27,7 +25,9 @@ def fit(sources: Mapping[str, FeatureTable]) -> Pipeline:
         [np.full(len(t.correct), 1 / len(t.correct)) for t in sources.values()]
     )
     weights *= len(y) / weights.sum()  # mean weight 1, so regularisation keeps its meaning
-    model = make_pipeline(StandardScaler(), LogisticRegression(alpha=L2_PENALTY))
+    # The default is an L2 penalty of strength 1 in every version. It is not passed by name because
+    # scikit-learn 1.10 renamed it from C to alpha, and Python 3.11 can only install 1.9.
+    model = make_pipeline(StandardScaler(), LogisticRegression())
     return model.fit(
         x, y, standardscaler__sample_weight=weights, logisticregression__sample_weight=weights
     )
