@@ -8,5 +8,6 @@ __pycache__/
 /models/
 /data/
 /runs/
+/pilot*-run*.zip
 /tools/
 .env*

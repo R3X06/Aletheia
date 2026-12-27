@@ -54,17 +54,22 @@ def _multipliers(number: Number, percent_question: bool) -> set[float]:
     return factors
 
 
-def _close(value: float, half_unit: float, gold: float) -> bool:
+def _close(value: float, half_unit: float, gold: float, tolerance: float) -> bool:
     gap = abs(value - gold)
-    if gap <= max(RELATIVE_TOLERANCE * abs(gold), ABSOLUTE_TOLERANCE):
+    if gap <= max(tolerance * abs(gold), ABSOLUTE_TOLERANCE):
         return True
     return gap <= min(half_unit * (1 + 1e-9), ROUNDING_LIMIT * abs(gold))
 
 
-def numbers_match(answer: Number, gold: Number, percent_question: bool = False) -> bool:
+def numbers_match(
+    answer: Number,
+    gold: Number,
+    percent_question: bool = False,
+    tolerance: float = RELATIVE_TOLERANCE,
+) -> bool:
     half_unit = 0.5 * 10**-answer.decimals
     return any(
-        _close(answer.value * a, half_unit * a, gold.value * g)
+        _close(answer.value * a, half_unit * a, gold.value * g, tolerance)
         for a in _multipliers(answer, percent_question)
         for g in _multipliers(gold, percent_question=False)
     )

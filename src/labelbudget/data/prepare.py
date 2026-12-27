@@ -29,12 +29,12 @@ def fetch(dataset: DatasetConfig) -> Path:
     return dataset.path
 
 
-def sample_questions(questions: list[Question], n: int, seed: int) -> list[Question]:
-    """The first n of a seeded shuffle, so a smaller sample is a prefix of a larger one."""
-    if n > len(questions):
-        raise ValueError(f"asked for {n} of {len(questions)} questions")
+def sample_questions(questions: list[Question], n: int, seed: int, skip: int = 0) -> list[Question]:
+    """The n after the first `skip` of a seeded shuffle. Smaller samples are prefixes of larger."""
+    if skip + n > len(questions):
+        raise ValueError(f"asked for {n} of {len(questions)} questions, skipping {skip}")
     order = np.random.default_rng(seed).permutation(len(questions))
-    return [questions[i] for i in order[:n]]
+    return [questions[i] for i in order[skip : skip + n]]
 
 
 def prepared_path(config: ExperimentConfig, domain: str) -> Path:
@@ -44,7 +44,8 @@ def prepared_path(config: ExperimentConfig, domain: str) -> Path:
 def prepare(config: ExperimentConfig, limit: int | None) -> None:
     for dataset in config.datasets:
         questions = LOADERS[dataset.name](fetch(dataset))
-        chosen = sample_questions(questions, limit or dataset.questions, config.seed)
+        n = limit or dataset.questions
+        chosen = sample_questions(questions, n, config.seed, dataset.skip)
         path = prepared_path(config, dataset.name)
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")

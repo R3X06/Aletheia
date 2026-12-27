@@ -4,6 +4,7 @@ import math
 from typing import Any
 
 from labelbudget.generate.client import read_answer
+from labelbudget.generate.prompts import final_answer
 from labelbudget.grade.graders import same_answer
 
 FEATURES = ("mean_logprob", "min_logprob", "agreement", "self_check")
@@ -28,7 +29,8 @@ def features(
     answer = read_answer(greedy)
     # The end-of-answer token counts, by the owner's decision (docs/decisions.md).
     logprobs = [t.logprob for t in answer.tokens]
-    agree = [same_answer(answer.text, read_answer(s).text) for s in samples]
+    final = final_answer(answer.text)
+    agree = [same_answer(final, final_answer(read_answer(s).text)) for s in samples]
     return {
         "mean_logprob": sum(logprobs) / len(logprobs),
         "min_logprob": min(logprobs),

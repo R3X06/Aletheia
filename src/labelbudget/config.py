@@ -40,6 +40,7 @@ class DatasetConfig(_Strict):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     path: Path
     questions: int = Field(gt=0)
+    skip: int = Field(default=0, ge=0)  # questions already used, in the same seeded order
 
 
 class Retrieval(_Strict):

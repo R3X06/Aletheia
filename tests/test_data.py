@@ -64,6 +64,11 @@ def test_sampling_is_seeded_and_nested(tmp_path: Path) -> None:
     ten = sample_questions(questions, 10, seed=1)
     assert ten == sample_questions(questions, 20, seed=1)[:10]
     assert ten != sample_questions(questions, 10, seed=2)
+    assert ten + sample_questions(questions, 10, seed=1, skip=10) == sample_questions(
+        questions, 20, seed=1
+    )
+    with pytest.raises(ValueError):
+        sample_questions(questions, 10, seed=1, skip=41)
     with pytest.raises(ValueError, match="51 of 50"):
         sample_questions(questions, 51, seed=1)
 

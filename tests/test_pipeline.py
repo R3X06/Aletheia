@@ -120,7 +120,7 @@ def questions(config: ExperimentConfig) -> list[Question]:
             Question(
                 domain=domain, family="f", question_id=f"{domain}-{i}", question=f"item {i}?",
                 documents=(Document(units=(Unit(id="u", text=f"about {i}"),)),),
-                gold_answers=(str(i if i % 2 == 0 else 10**6),),
+                gold_answers=(str(i if i % 2 == 0 else 999),),
                 answer_type="number", answerable=True, evidence=("u",),
             )
             for i in range(QUESTIONS_PER_DOMAIN)

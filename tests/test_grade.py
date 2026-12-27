@@ -42,6 +42,23 @@ PERCENT = make_question("0.12574", "12.6%", text="what percentage of acres?")
         (make_question("5929.17", "73.7%"), "73.7%", True),  # gold fields disagree: either counts
         (make_question("108.0", "$ 108 million"), "108", True),
         (make_question("0.5"), "50", False),  # not a percent question
+        # The tolerance is measured from the computed value, not from the annotator's rounding.
+        (make_question("0.60397", "60.3%"), "60.01%", False),
+        (make_question("0.60397", "60.3%"), "60.3%", True),
+        (make_question("0.60397", "60.3%"), "60.5%", True),
+        (make_question("1.61039", "1.62"), "1.62", True),  # the annotator's text as written
+        (make_question("117.0", "117"), "116.67", True),
+        # Percentage points.
+        (make_question("0.2", ".2", text="what was the gross margin decline?"), "0.2%", True),
+        (make_question("0.2", ".2", text="what portion was paid?"), "0.2%", False),
+        (make_question("0.2", "20%", text="what was the decline?"), "0.2%", False),
+        # Unit left out, with the gold value written in full.
+        (make_question("7301000000.0", "7304000000"), "7301", True),
+        (make_question("7301000000.0", "7304000000"), "7301000", True),
+        (make_question("7301000000.0", "7304000000"), "7.301", False),
+        (make_question("7301.0", "7301"), "7.301", False),
+        (make_question("7301000000.0", "7304000000"), "7401", False),
+        (make_question("111.42"), "-111.42", False),  # a wrong sign stays wrong
     ],
 )
 def test_numbers(question: Question, answer: str, correct: bool) -> None:
@@ -87,6 +104,7 @@ def test_same_answer() -> None:
     assert not same_answer("yes", "no")
     assert not same_answer("5", "-5")
     assert not same_answer("5", "no answer")
+    assert not same_answer("5", "5000000")
 
 
 def graded(domain: str, qid: str, correct: bool) -> GradedRow:

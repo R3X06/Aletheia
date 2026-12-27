@@ -131,6 +131,7 @@ def report_run(run_dir: Path, hand_check: Path | None) -> Path:
             for name in names
         },
         "timing": timing(run_dir),
+        "hand_check_file": hand_check.name if hand_check else None,
         "hand_check": hand_check_agreement(hand_check, grades) if hand_check else None,
     }
     out = new_output(run_dir, "reports")

@@ -14,10 +14,32 @@ from labelbudget.generate.client import (
     build_request,
     parse_answer,
 )
+from labelbudget.generate.prompts import answer_messages, final_answer
 from labelbudget.generate.smoke import run_smoke
 from labelbudget.runlog import write_json
 
+PUBMEDQA_V1 = "e72249b58dc8d98e22d24a031cfcec8e1a6208ffd158e7b76a686755b00d2f51"
 SETTINGS = Generation(seed=1, max_tokens=8, top_logprobs=5)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("2013: 10\n12 - 10 = 2\nAnswer: 2", "2"),
+        ("**Answer:** 12.5%\n", "12.5%"),
+        ("Answer: 3\nThat was wrong.\nanswer: no answer", "no answer"),
+        ("47", "47"),  # qa-v1 replies, and any without the line, are read whole
+        ("The answer: is unclear", "The answer: is unclear"),
+        ("Answer:", ""),
+    ],
+)
+def test_final_answer(text: str, expected: str) -> None:
+    assert final_answer(text) == expected
+
+
+def test_pubmedqa_prompt_is_unchanged_from_v1() -> None:
+    digest = hashlib.sha256(answer_messages("pubmedqa", "q", "c")[0]["content"].encode())
+    assert digest.hexdigest() == PUBMEDQA_V1
 
 
 def reply(text: str = "Five years", **message: str) -> dict[str, Any]:

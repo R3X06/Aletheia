@@ -15,6 +15,7 @@ from labelbudget.config import ExperimentConfig
 from labelbudget.data.prepare import load_prepared
 from labelbudget.data.schema import Question
 from labelbudget.generate.client import ResponseError, parse_answer, read_answer
+from labelbudget.generate.prompts import final_answer
 from labelbudget.generate.runner import read_generations
 from labelbudget.grade.graders import GRADER_VERSION, Grade, grade
 from labelbudget.retrieval.bm25 import evidence_retrieved
@@ -60,13 +61,12 @@ def grade_row(question: Question, row: dict[str, Any]) -> GradedRow:
         usable = answer.finish_reason == "stop"  # "length" means the answer was cut off
     except ResponseError:
         usable = False
+    final = final_answer(answer.text)
     return GradedRow(
         domain=question.domain,
         question_id=question.question_id,
-        answer=answer.text,
-        grade=grade(question, answer.text)
-        if usable
-        else Grade(correct=False, status="unparseable"),
+        answer=final,
+        grade=grade(question, final) if usable else Grade(correct=False, status="unparseable"),
         evidence_retrieved=evidence_retrieved(question, tuple(row["retrieved_units"])),
     )
 

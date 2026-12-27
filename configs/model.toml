@@ -11,5 +11,5 @@ timeout_seconds = 300
 
 [generation]
 seed = 20261226
-max_tokens = 64
+max_tokens = 512 # room for the working that qa-v2 asks for
 top_logprobs = 5
